@@ -16,14 +16,14 @@ mongoose.connect(url, { family: 4 })
 
 const noteSchema = mongoose.Schema({
     content: String,
-    importance: Boolean
+    important: Boolean
 })
 
 const Note = mongoose.model('Note', noteSchema)
 
 // const note = new Note ({
 //     content: 'HTML is easy',
-//     importance: false
+//     important: false
 // })
 
 // note.save().then(result => {
