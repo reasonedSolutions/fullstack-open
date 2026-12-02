@@ -81,26 +81,33 @@ app.post('/api/notes', (request, response) => {
   })
 })
 
-app.delete('/api/notes/:id', (request, response) => {
-  const id = request.params.id
-  notes = notes.filter((note) => note.id !== id)
+app.delete('/api/notes/:id', (request, response, next) => {
+  Note.findByIdAndDelete(request.params.id)
+    .then(result => {
+      response.status(204).end()
+    })
+    .catch(error => next(error))
 
   response.status(204).end()
 })
 
-app.put('/api/notes/:id', (request, response) => {
-  const incoming = request.body
-  if (notes.find(n => n.id === incoming.id)) {
-    notes = notes.map( n => n.id === incoming.id ? incoming : n )
-    response.status(200)
-      .json(incoming)
-      .end
-  }
-  else {
-    response.status(400)
-      .json({ "error": "That note was not found."})
-      .end
-  }
+app.put('/api/notes/:id', (request, response, next) => {
+  const { content, important } = request.body
+
+  Note.findById(request.params.id)
+    .then(note => {
+      if (!note) {
+        response.status(404).end()
+      }
+
+      note.content = content
+      note.important = important
+
+      return note.save().then(updatedNote => {
+        response.json(updatedNote)
+      })
+    })
+    .catch(error => next(error))
 })
 
 const unknownEndpoint = (request, response) => {
