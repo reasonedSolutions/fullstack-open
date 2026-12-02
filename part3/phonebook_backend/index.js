@@ -57,15 +57,18 @@ app.get('/api/people', (request, response) => {
   Person.find({}).then( people => response.json(people))
 })
 
-app.get('/info', (request, response) => {
-  response.send(`
-    <p>
-      Phonebook has info for ${people.length} people
-    </p>
-    <p>
-      ${new Date()}
-    </p>
-  `)
+app.get('/info', (req, res) => {
+  Person.countDocuments()
+    .then( count => {
+      res.send(`
+        <p>
+          Phonebook has info for ${count} people.
+        </p>
+        <p>
+          ${new Date()}
+        </p>
+      `)})
+    .catch(error => console.log(error))
 })
 
 app.get('/api/people/:id', (req, res) => {
