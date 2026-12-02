@@ -63,8 +63,6 @@ app.delete('/api/notes/:id', (request, response, next) => {
       response.status(204).end()
     })
     .catch(error => next(error))
-
-  response.status(204).end()
 })
 
 app.put('/api/notes/:id', (request, response, next) => {
