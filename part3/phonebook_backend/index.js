@@ -53,11 +53,13 @@ let people = [
 
 const generateId = () => Math.floor(Math.random() * 10000).toString()
 
-app.get('/api/people', (request, response) => {
-  Person.find({}).then( people => response.json(people))
+app.get('/api/people', (req, res, next) => {
+  Person.find({})
+    .then( people => res.json(people))
+    .catch( error => next(error) )
 })
 
-app.get('/info', (req, res) => {
+app.get('/info', (req, res, next) => {
   Person.countDocuments()
     .then( count => {
       res.send(`
@@ -68,10 +70,10 @@ app.get('/info', (req, res) => {
           ${new Date()}
         </p>
       `)})
-    .catch(error => console.log(error))
+    .catch(error => next(error))
 })
 
-app.get('/api/people/:id', (req, res) => {
+app.get('/api/people/:id', (req, res, next) => {
   Person.findById(req.params.id).then( person => {
     if (!person) {
       res.status(404).send(`No contact found at ID # ${req.params.id}.`).end()
@@ -79,17 +81,17 @@ app.get('/api/people/:id', (req, res) => {
 
     else res.json(person)
   })
-    .catch(error => console.log(error))
+    .catch(error => next(error))
 })
 
-app.delete('/api/people/:id', (req, res) => {
+app.delete('/api/people/:id', (req, res, next) => {
   Person.findByIdAndDelete(req.params.id).then( person => {
     res.status(204).end()
   })
-    .catch(error => console.log(error))
+    .catch(error => next(error))
 })
 
-app.post('/api/people', (req, res) => {
+app.post('/api/people', (req, res, next) => {
   if (!req.body.name) {
     res.status(400)
       .json({ "error": "Name missing"})
@@ -113,8 +115,28 @@ app.post('/api/people', (req, res) => {
     newPerson.save().then( savedPerson => {
       res.json(savedPerson)
     })
+      .catch(error => next(error))
   }
 })
+
+const unknownEndpoint = (req, res, next) => {
+  res.status(404).send({ error: 'unknown endpoint' })
+}
+
+app.use(unknownEndpoint)
+
+const errorHandler = (error, req, res, next) => {
+  console.error(error.message)
+
+  if (error.name === 'CastError') {
+    return res.status(400).send({ error: 'malformatted id' })
+  } 
+
+  next(error)
+}
+
+// this has to be the last loaded middleware, also all the routes should be registered before this!
+app.use(errorHandler)
 
 const PORT = 3001
 app.listen(PORT, () => {
