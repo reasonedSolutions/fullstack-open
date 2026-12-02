@@ -37,7 +37,7 @@ const App = () => {
             }, 5000)
           })
           .catch(e => {
-            setMessage(`Information of ${existingPerson.name} has already been deleted from server`)
+            setMessage(e.message)
             setTimeout(() => {
               setMessage('')
             }, 5000)
