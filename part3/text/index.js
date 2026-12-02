@@ -2,32 +2,8 @@ const express = require('express')
 const app = express()
 const Note = require('./models/note')
 
-let notes = [
-  {
-    id: '6af63b084b84036021667fa1',
-    content: 'HTML is easy',
-    important: true,
-  },
-  {
-    id: '6af63b152225c0c250906937',
-    content: 'CSS is hard',
-    important: true,
-  },
-  {
-    id: '6af63b223b7fc8a439dff67e',
-    content: 'Mongoose makes things easy',
-    important: true,
-  },
-]
-
 app.use(express.json())
 app.use(express.static('public'))
-
-const generateId = () => {
-  const maxId =
-    notes.length > 0 ? Math.max(...notes.map((n) => Number(n.id))) : 0
-  return String(maxId + 1)
-}
 
 const requestLogger = (request, response, next) => {
   console.log('Method:', request.method)
