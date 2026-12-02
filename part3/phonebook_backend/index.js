@@ -72,22 +72,21 @@ app.get('/info', (req, res) => {
 })
 
 app.get('/api/people/:id', (req, res) => {
-  const data = people.find(p => p.id === req.params.id)
-  if (data) {
-    res.json(data)
-  }
-  else {
-    res.status(404)
-      .send(`No contact found at ID # ${req.params.id}.`)
-      .end
-  }
+  Person.findById(req.params.id).then( person => {
+    if (!person) {
+      res.status(404).send(`No contact found at ID # ${req.params.id}.`).end()
+    }
+
+    else res.json(person)
+  })
+    .catch(error => console.log(error))
 })
 
 app.delete('/api/people/:id', (req, res) => {
-  people = people.filter(p => p.id !== req.params.id)
-  res.status(204)
-    .send(`Contact at ${req.params.id} deleted.`)
-    .end
+  Person.findByIdAndDelete(req.params.id).then( person => {
+    res.status(204).end()
+  })
+    .catch(error => console.log(error))
 })
 
 app.post('/api/people', (req, res) => {
