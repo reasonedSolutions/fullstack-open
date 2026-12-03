@@ -122,17 +122,16 @@ app.post('/api/people', (req, res, next) => {
 app.put('/api/people/:id', (req, res, next) => {
   Person.findById(req.params.id).then( person => {
     if (!person) {
-      res.status(404).send('Person with that ID not found.')
+      const notFound = new Error('Person with that ID not found.')
+      notFound.name = 'PersonNotFoundError'
+      throw notFound
     }
-
     else {
       person.number = req.body.number
-      person.save().then( updatedPerson => {
-        res.json(updatedPerson)
-      })
-        .catch(error => next(error))
+      return person.save()
     }
   })
+    .then( updatedPerson => res.json(updatedPerson))
     .catch(error => next(error))
 })
 
@@ -144,6 +143,10 @@ app.use(unknownEndpoint)
 
 const errorHandler = (error, req, res, next) => {
   console.error(error.message)
+
+  if (error.name === 'PersonNotFoundError') {
+    return res.status(404).send({ error: 'person with that id not found'})
+  }
 
   if (error.name === 'CastError') {
     return res.status(400).send({ error: 'malformatted id' })

@@ -11,3 +11,11 @@ Content-Type: application/json
     "name": "Elizabeth Holmes",
     "number": "990909090909"
 }
+###
+PUT http://localhost:3000/api/people/6ae8fecb153e6ce0895d3b3c
+Content-Type: application/json
+
+{
+    "name": "alice",
+    "number": "888888"
+}
