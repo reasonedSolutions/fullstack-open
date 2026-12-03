@@ -77,19 +77,25 @@ app.post('/api/people', (req, res, next) => {
       .json({ "error": "Number missing"})
       .end
   }
-  else if (people.find(p => p.name === req.body.name)) {
-    res.status(400)
-      .json({ "error": "Name already exists in phonebook."})
-      .end
-  }
   else {
-    const newPerson = Person({
-      name: req.body.name,
-      number: req.body.number
+    Person.find({name: req.body.name}).then( found => {
+      if (found.length !== 0) {
+        const personExists = new Error("this person already exists in the phonebook")
+        personExists.name = "ExistingPersonError"
+        personExists.status = 409
+        throw personExists
+      }
+      else {
+        const newPerson = new Person({
+          name: req.body.name,
+          number:req.body.number
+        })
+        return newPerson.save()
+      }
     })
-    newPerson.save().then( savedPerson => {
-      res.json(savedPerson)
-    })
+      .then( savedPerson => {
+        res.json(savedPerson)
+      })
       .catch(error => next(error))
   }
 })
@@ -123,9 +129,17 @@ const errorHandler = (error, req, res, next) => {
     return res.status(404).send({ error: 'person with that id not found'})
   }
 
-  if (error.name === 'CastError') {
+  else if (error.name === 'ExistingPersonError') {
+    return res.status(error.status).send(error.message)
+  }
+
+  else if (error.name === 'CastError') {
     return res.status(400).send({ error: 'malformatted id' })
-  } 
+  }
+
+  else if (error.name === 'ValidationError') {
+    return res.status(400).send({ error: 'name must be at least 3 characters long'})
+  }
 
   next(error)
 }
