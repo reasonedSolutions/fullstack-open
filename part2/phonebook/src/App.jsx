@@ -58,6 +58,13 @@ const App = () => {
             setMessage('')
           }, 5000)
         })
+        .catch(e => {
+          console.log(e)
+          setMessage(e.response.data.error)
+          setTimeout(() => {
+            setMessage('')
+          }, 5000)
+        })
     }
     setNewName('')
     setNewNumber('')
