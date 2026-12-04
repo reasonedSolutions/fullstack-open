@@ -123,8 +123,6 @@ const unknownEndpoint = (req, res, next) => {
 app.use(unknownEndpoint)
 
 const errorHandler = (error, req, res, next) => {
-  console.error(error.message)
-
   if (error.name === 'PersonNotFoundError') {
     return res.status(404).send({ error: 'person with that id not found'})
   }
