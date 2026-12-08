@@ -37,7 +37,7 @@ const App = () => {
             }, 5000)
           })
           .catch(e => {
-            setMessage(e.message)
+            setMessage(e.response.data.error)
             setTimeout(() => {
               setMessage('')
             }, 5000)
