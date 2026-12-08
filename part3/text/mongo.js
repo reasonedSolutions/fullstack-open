@@ -1,22 +1,22 @@
 const mongoose = require(('mongoose'))
 
 if (process.argv.length < 3){
-    console.log('give password as argument')
-    process.exit(1)
+  console.log('give password as argument')
+  process.exit(1)
 }
 
 const password = process.argv[2]
 
-const url = 
-    `mongodb+srv://wongkami:${password}@cluster0.dfvzkgp.mongodb.net/noteApp`
+const url =
+  `mongodb+srv://wongkami:${password}@cluster0.dfvzkgp.mongodb.net/noteApp`
 
 mongoose.set('strictQuery', false)
 
 mongoose.connect(url, { family: 4 })
 
 const noteSchema = mongoose.Schema({
-    content: String,
-    important: Boolean
+  content: String,
+  important: Boolean
 })
 
 const Note = mongoose.model('Note', noteSchema)
