@@ -60,7 +60,7 @@ app.get('/api/people/:id', (req, res, next) => {
 })
 
 app.delete('/api/people/:id', (req, res, next) => {
-  Person.findByIdAndDelete(req.params.id).then( person => {
+  Person.findByIdAndDelete(req.params.id).then( () => {
     res.status(204).end()
   })
     .catch(error => next(error))
@@ -69,19 +69,19 @@ app.delete('/api/people/:id', (req, res, next) => {
 app.post('/api/people', (req, res, next) => {
   if (!req.body.name) {
     res.status(400)
-      .json({ "error": "Name missing"})
+      .json({ 'error': 'Name missing' })
       .end
   }
   else if (!req.body.number) {
     res.status(400)
-      .json({ "error": "Number missing"})
+      .json({ 'error': 'Number missing' })
       .end
   }
   else {
-    Person.find({name: req.body.name}).then( found => {
+    Person.find({ name: req.body.name }).then( found => {
       if (found.length !== 0) {
-        const personExists = new Error("this person already exists in the phonebook")
-        personExists.name = "ExistingPersonError"
+        const personExists = new Error('this person already exists in the phonebook')
+        personExists.name = 'ExistingPersonError'
         personExists.status = 409
         throw personExists
       }
@@ -116,7 +116,7 @@ app.put('/api/people/:id', (req, res, next) => {
     .catch(error => next(error))
 })
 
-const unknownEndpoint = (req, res, next) => {
+const unknownEndpoint = (req, res) => {
   res.status(404).send({ error: 'unknown endpoint' })
 }
 
@@ -124,7 +124,7 @@ app.use(unknownEndpoint)
 
 const errorHandler = (error, req, res, next) => {
   if (error.name === 'PersonNotFoundError') {
-    return res.status(404).send({ error: 'person with that id not found'})
+    return res.status(404).send({ error: 'person with that id not found' })
   }
 
   else if (error.name === 'ExistingPersonError') {
@@ -136,7 +136,7 @@ const errorHandler = (error, req, res, next) => {
   }
 
   else if (error.name === 'ValidationError') {
-    return res.status(400).json({error: error.message})
+    return res.status(400).json({ error: error.message })
   }
 
   next(error)
