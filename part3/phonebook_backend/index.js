@@ -136,7 +136,7 @@ const errorHandler = (error, req, res, next) => {
   }
 
   else if (error.name === 'ValidationError') {
-    return res.status(400).send({ error: 'name must be at least 3 characters long'})
+    return res.status(400).json({error: error.message})
   }
 
   next(error)
